@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concentra Tempo - Pomodoro</title>
+    <style>
+        :root {
+            --cor-fundo: #f0f2f5;
+            --cor-principal: #e74c3c;
+            --cor-texto: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            transition: background 0.5s ease;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .timer {
+            font-size: 80px;
+            font-weight: bold;
+            margin: 20px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .botoes {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: var(--cor-principal);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background-color: #7f8c8d;
+        }
+
+        .status {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--cor-principal);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="status" id="status">Hora de focar!</div>
+        <h1>Concentra Tempo</h1>
+        <div class="timer" id="timer">25:00</div>
+        
+        <div class="botoes">
+            <button id="btn-iniciar" onclick="alternarCronometro()">Iniciar</button>
+            <button class="btn-reset" onclick="resetarCronometro()">Resetar</button>
+        </div>
+    </div>
+
+    <script>
+        let tempoFoco = 25 * 60; // 25 minutos em segundos
+        let tempoPausa = 5 * 60; // 5 minutos em segundos
+        let tempoRestante = tempoFoco;
+        let cronometro;
+        let emExecucao = false;
+        let modoFoco = true;
+
+        const elementoTimer = document.getElementById('timer');
+        const elementoStatus = document.getElementById('status');
+        const elementoBtnIniciar = document.getElementById('btn-iniciar');
+
+        function atualizarDisplay() {
+            let minutos = Math.floor(tempoRestante / 60);
+            let segundos = tempoRestante % 60;
+            
+            // Formata para ter sempre dois dígitos (ex: 05:09)
+            elementoTimer.textContent = `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+        }
+
+        function alternarCronometro() {
+            if (emExecucao) {
+                // Pausar
+                clearInterval(cronometro);
+                elementoBtnIniciar.textContent = "Iniciar";
+                elementoBtnIniciar.style.backgroundColor = "var(--cor-principal)";
+                emExecucao = false;
+            } else {
+                // Iniciar
+                cronometro = setInterval(contagemRegressiva, 1000);
+                elementoBtnIniciar.textContent = "Pausar";
+                elementoBtnIniciar.style.backgroundColor = "#e67e22";
+                emExecucao = true;
+            }
+        }
+
+        function contagemRegressiva() {
+            if (tempoRestante > 0) {
+                tempoRestante--;
+                atualizarDisplay();
+            } else {
+                // O tempo acabou, toca um sinal e muda o modo
+                clearInterval(cronometro);
+                emExecucao = false;
+                elementoBtnIniciar.textContent = "Iniciar";
+                elementoBtnIniciar.style.backgroundColor = "var(--cor-principal)";
+                
+                // Alerta sonoro nativo do navegador
+                alert(modoFoco ? "Excelente trabalho! Hora de uma pausa." : "Pausa acabou! Pronto para focar?");
+                
+                alternarModo();
+            }
+        }
+
+        function alternarModo() {
+            modoFoco = !modoFoco;
+            if (modoFoco) {
+                tempoRestante = tempoFoco;
+                elementoStatus.textContent = "Hora de focar!";
+                document.documentElement.style.setProperty('--cor-principal', '#e74c3c');
+            } else {
+                tempoRestante = tempoPausa;
+                elementoStatus.textContent = "Descanso merecido";
+                document.documentElement.style.setProperty('--cor-principal', '#2ecc71');
+            }
+            atualizarDisplay();
+        }
+
+        function resetarCronometro() {
+            clearInterval(cronometro);
+            emExecucao = false;
+            modoFoco = true;
+            tempoRestante = tempoFoco;
+            elementoStatus.textContent = "Hora de focar!";
+            elementoBtnIniciar.textContent = "Iniciar";
+            elementoBtnIniciar.style.backgroundColor = '#e74c3c';
+            document.documentElement.style.setProperty('--cor-principal', '#e74c3c');
+            atualizarDisplay();
+        }
+
+        // Inicializa a tela com o tempo correto
+        atualizarDisplay();
+    </script>
+</body>
+</html>
